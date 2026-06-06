@@ -3,7 +3,7 @@ import type { SignOptions } from "jsonwebtoken";
 
 configDotenv({ quiet: true });
 
-const { PORT, DATABASE_URL, JWT_SECRET, JWT_EXPIRY } = process.env;
+const { PORT, DATABASE_URL, JWT_SECRET, JWT_EXPIRY, NODE_ENV } = process.env;
 
 const parsedPort = Number(PORT);
 
@@ -18,6 +18,7 @@ const port = PORT ? parsedPort : 5000;
 const dbString = DATABASE_URL;
 const jwtSecret = JWT_SECRET;
 const jwtExpiresIn = (JWT_EXPIRY as SignOptions["expiresIn"]) || "1d";
+const nodeEnv = NODE_ENV;
 
 if (!dbString) {
   throw new Error("No Database connection string found!");
@@ -32,6 +33,7 @@ export const config = {
   dbString,
   jwtSecret,
   jwtExpiresIn,
+  nodeEnv,
 };
 
 // console.log(port);

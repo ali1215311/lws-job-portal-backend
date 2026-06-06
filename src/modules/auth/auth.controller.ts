@@ -1,7 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
-import { ROLE } from "../../types";
+import { sendResponse } from "../../utils/sendResponse";
 import type { IRegPayload } from "./auth.interface";
 import { authService } from "./auth.service";
+import { validateRegisterPayload } from "./auth.validation";
 
 const registerUser = async (
   req: Request<{}, {}, IRegPayload>,
@@ -9,32 +10,12 @@ const registerUser = async (
   next: NextFunction,
 ): Promise<void | Response> => {
   try {
-    const { email, password, role } = req.body;
+    validateRegisterPayload(req.body);
 
-    if (!email || !password || !role) {
-      return res.status(400).json({
-        success: false,
-        message: "Missing fields are required",
-        errors: {
-          email: !email ? "Email is required" : undefined,
-          password: !password ? "Password is required" : undefined,
-          role: !role ? "Role is required" : undefined,
-        },
-      });
-    }
-
-    if (role && ![ROLE.COMPANY, ROLE.JOB_SEEKER].includes(role)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid role",
-        errors: "Role is not valid",
-      });
-    }
-
-    const registrationResult = await authService.registerIntoDB(req.body);
+    const registrationResult = await authService.registerUser(req.body);
     const { createdUser: user, token } = registrationResult;
 
-    return res.status(201).json({
+    return sendResponse(res, 201, {
       success: true,
       message: "User registered successfully",
       data: { user, token },

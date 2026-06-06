@@ -4,8 +4,9 @@ import { config } from "../../config";
 import { pool } from "../../db/pool";
 import type { IRegPayload, IRegResponse } from "./auth.interface";
 
-const registerIntoDB = async (payload: IRegPayload) => {
+const registerUser = async (payload: IRegPayload) => {
   const { email, password, role } = payload;
+  const normalizedEmail = email.toLowerCase().trim();
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -15,7 +16,7 @@ const registerIntoDB = async (payload: IRegPayload) => {
     VALUES ($1, $2, $3)
     RETURNING id, email, role;
     `,
-    [email, hashedPassword, role],
+    [normalizedEmail, hashedPassword, role],
   );
 
   const createdUser = createdUserResult.rows[0] as IRegResponse;
@@ -34,5 +35,5 @@ const registerIntoDB = async (payload: IRegPayload) => {
 };
 
 export const authService = {
-  registerIntoDB,
+  registerUser,
 };

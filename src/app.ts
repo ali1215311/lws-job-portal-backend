@@ -1,4 +1,5 @@
 import express from "express";
+import { globalErrorHandler } from "./middlewares/globalErrorHandler";
 import { authRoute } from "./modules/auth/auth.route";
 
 const app = express();
@@ -13,5 +14,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/auth", authRoute);
+
+app.use(globalErrorHandler);
 
 export default app;
