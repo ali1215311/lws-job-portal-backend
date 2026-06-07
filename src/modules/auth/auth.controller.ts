@@ -1,11 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
 import { sendResponse } from "../../utils/sendResponse";
-import type { IRegPayload } from "./auth.interface";
+import type { ILoginPayload, IRegisterPayload } from "./auth.interface";
 import { authService } from "./auth.service";
-import { validateRegisterPayload } from "./auth.validation";
+import {
+  validateLoginPayload,
+  validateRegisterPayload,
+} from "./auth.validation";
 
 const registerUser = async (
-  req: Request<{}, {}, IRegPayload>,
+  req: Request<{}, {}, IRegisterPayload>,
   res: Response,
   next: NextFunction,
 ): Promise<void | Response> => {
@@ -25,6 +28,27 @@ const registerUser = async (
   }
 };
 
+const loginUser = async (
+  req: Request<{}, {}, ILoginPayload>,
+  res: Response,
+  next: NextFunction,
+): Promise<void | Response> => {
+  try {
+    validateLoginPayload(req.body);
+
+    const loginResult = await authService.loginUser(req.body);
+
+    return sendResponse(res, 200, {
+      success: true,
+      message: "Login successful",
+      data: loginResult,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 export const authController = {
   registerUser,
+  loginUser,
 };
